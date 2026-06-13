@@ -7,7 +7,10 @@ export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
   expect: { timeout: 8_000 },
-  fullyParallel: false, // serial so DB resets don't race
+  // Single worker: all spec files share one test DB, so they must run serially.
+  // Multiple workers would cause resetDb() calls from different files to stomp each other.
+  workers: 1,
+  fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
@@ -28,7 +31,7 @@ export default defineConfig({
   webServer: [
     {
       // Playwright's env property handles cross-platform env vars — no cross-env needed
-      command: 'npx tsx ../server/src/index.ts',
+      command: 'npx tsx server/src/index.ts',
       cwd: path.resolve(__dirname, '..'),
       url: 'http://localhost:3001/api/health',
       reuseExistingServer: !process.env.CI,

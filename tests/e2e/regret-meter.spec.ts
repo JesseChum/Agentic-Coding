@@ -69,6 +69,10 @@ test('rating a transaction as 5 stars marks it as worth it', async ({ page }) =>
   await card.getByTestId('star-5').click();
   await card.getByTestId(`submit-rating-${tx.id}`).click();
 
+  // Wait for the card to leave the pending list before switching tabs
+  // (ensures the mutation + cache invalidation completed before we check history)
+  await expect(card).not.toBeVisible();
+
   await page.getByTestId('tab-history').click();
   await expect(page.getByTestId('regret-history')).toContainText('Worth it');
 });

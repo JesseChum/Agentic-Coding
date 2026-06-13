@@ -11,11 +11,16 @@ router.get('/', (_req, res) => {
 });
 
 router.put('/', (req, res) => {
+  // node:sqlite does not have db.transaction() — use a manual BEGIN/COMMIT instead
   const upsert = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
-  const upsertMany = db.transaction((entries: [string, string][]) => {
-    for (const [k, v] of entries) upsert.run(k, String(v));
-  });
-  upsertMany(Object.entries(req.body));
+  db.exec('BEGIN');
+  try {
+    for (const [k, v] of Object.entries(req.body)) upsert.run(k, String(v));
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
   res.json({ ok: true });
 });
 

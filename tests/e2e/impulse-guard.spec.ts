@@ -52,10 +52,15 @@ test('resisting an impulse item moves it to history and increments money saved',
 });
 
 test('converting a wishlist item creates a transaction and moves item to history', async ({ page }) => {
-  // Seed item with past unlock_at
+  // Pass unlock_at in the past so the button is enabled immediately.
+  // The wishlist API allows this override in non-production mode.
   const ctx = await request.newContext({ baseURL: 'http://localhost:3001' });
   const res = await ctx.post('/api/wishlist', {
-    data: { amount: 60, description: 'Bought it anyway shoes' },
+    data: {
+      amount: 60,
+      description: 'Bought it anyway shoes',
+      unlock_at: new Date(Date.now() - 60_000).toISOString(), // 1 minute ago
+    },
   });
   const item = await res.json();
   await ctx.dispose();

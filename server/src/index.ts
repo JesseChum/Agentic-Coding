@@ -33,6 +33,7 @@ if (process.env.NODE_ENV !== 'production') {
       DELETE FROM transactions;
       DELETE FROM categories;
       DELETE FROM settings;
+      DELETE FROM sqlite_sequence;
     `);
     seedDefaultCategories();
     res.json({ ok: true });

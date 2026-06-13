@@ -43,6 +43,7 @@ function RatingCard({ tx }: { tx: Transaction }) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['regret-pending'] });
       qc.invalidateQueries({ queryKey: ['regret-scores'] });
+      qc.invalidateQueries({ queryKey: ['regret-history'] });
       qc.invalidateQueries({ queryKey: ['summary'] });
     },
   });

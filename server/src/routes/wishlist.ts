@@ -20,7 +20,11 @@ router.post('/', (req, res) => {
   if (!amount || !description) {
     return res.status(400).json({ error: 'amount and description required' });
   }
-  const unlockAt = new Date(Date.now() + COOLING_HOURS * 60 * 60 * 1000).toISOString();
+  // In non-production mode, allow tests to supply a custom unlock_at (e.g. in the past)
+  const unlockAt =
+    process.env.NODE_ENV !== 'production' && req.body.unlock_at
+      ? req.body.unlock_at
+      : new Date(Date.now() + COOLING_HOURS * 60 * 60 * 1000).toISOString();
   const result = db.prepare(
     'INSERT INTO wishlist_items (amount, description, category_id, unlock_at) VALUES (?, ?, ?, ?)'
   ).run(amount, description, category_id ?? null, unlockAt);

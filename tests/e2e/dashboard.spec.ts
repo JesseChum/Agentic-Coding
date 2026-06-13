@@ -48,6 +48,8 @@ test('recent transactions list shows up to 6 transactions', async ({ page }) => 
   }
 
   await page.goto('/');
+  // The <ul> only renders when there is data — wait for it to appear before counting
+  await page.getByTestId('recent-transactions').waitFor();
   const items = page.getByTestId('recent-transactions').locator('li');
   await expect(items).toHaveCount(6);
 });

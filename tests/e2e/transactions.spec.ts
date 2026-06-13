@@ -12,7 +12,7 @@ test('adds an expense and it appears in the list with correct amount', async ({ 
 
   await page.getByTestId('input-amount').fill('47.50');
   await page.getByTestId('input-description').fill('Trader Joe grocery run');
-  await page.getByTestId('input-date').fill('2025-03-15');
+  // Leave date at its default (today) so the transaction appears in the current-month filter
   await page.getByTestId('type-expense').click();
   await page.getByTestId('submit-transaction').click();
 
@@ -31,7 +31,7 @@ test('adds an income transaction and it shows as positive in green', async ({ pa
   await page.getByTestId('type-income').click();
   await page.getByTestId('input-amount').fill('2400');
   await page.getByTestId('input-description').fill('Freelance invoice #42');
-  await page.getByTestId('input-date').fill('2025-03-01');
+  // Leave date at its default (today) so the transaction appears in the current-month filter
   await page.getByTestId('submit-transaction').click();
 
   await page.getByTestId('transaction-modal').waitFor({ state: 'hidden' });
@@ -42,10 +42,12 @@ test('adds an income transaction and it shows as positive in green', async ({ pa
 });
 
 test('deletes a transaction and it is removed from the list', async ({ page }) => {
+  // Use today's date so the transaction appears under the current-month default filter
+  const now = new Date().toISOString().slice(0, 10);
   const tx = await seedTransaction({
     amount: 29.99,
     description: 'Monthly parking',
-    date: '2025-03-10',
+    date: now,
     type: 'expense',
   });
 
